@@ -1,0 +1,30 @@
+#safari-diagnostics {
+  box-sizing: border-box;
+  width: 20rem;
+  max-width: 100%;
+  border-top: 3px solid currentColor;
+  padding: 0.75rem 1rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+}
+
+#safari-diagnostics summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 0.25rem;
+}
+
+#safari-diagnostics summary:focus-visible {
+  outline: 2px solid #8580c2;
+  outline-offset: 3px;
+}
+
+#safari-diagnostics p {
+  margin-block: 0.5rem;
+}
+
+#safari-diagnostics pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.75rem/1.5 ui-monospace, monospace;
+}

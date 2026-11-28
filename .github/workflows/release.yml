@@ -39,11 +39,19 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Test manifest patcher
-        run: node --test scripts/patch-manifest.test.mjs
+      - name: Test Safari patches
+        run: node --test scripts/*.test.mjs
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Test native upload validation
+        run: |
+          mkdir -p build
+          swiftc -swift-version 5 -parse-as-library \
+            "Safari/Hister Extension/SafariWebExtensionHandler.swift" \
+            scripts/native-upload-tests.swift -o build/native-upload-tests
+          build/native-upload-tests
 
       - name: Install xcodegen
         run: brew install xcodegen

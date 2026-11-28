@@ -1,0 +1,5 @@
+// Defaults for local iOS development. Override these in Local.xcconfig,
+// which is ignored by git and survives Xcode project regeneration.
+HISTER_IOS_BUNDLE_IDENTIFIER = org.hister.safari-unofficial.ios
+
+#include? "Local.xcconfig"

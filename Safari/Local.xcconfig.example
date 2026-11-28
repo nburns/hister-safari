@@ -1,0 +1,8 @@
+// Copy to Local.xcconfig. Use the Personal Team ID shown in Xcode.
+DEVELOPMENT_TEAM = YOURTEAMID
+
+// Choose a unique identifier; the extension automatically adds .Extension.
+// Keep this unchanged when reinstalling to preserve the app's identity.
+HISTER_IOS_BUNDLE_IDENTIFIER = com.yourname.hister.ios
+
+// Never put a Hister access token here. Enter it in Safari's Hister popup.

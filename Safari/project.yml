@@ -124,6 +124,81 @@ targets:
         SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
         SWIFT_VERSION: "5.0"
 
+  Hister iOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Hister iOS
+    configFiles:
+      Debug: iOS.xcconfig
+      Release: iOS.xcconfig
+    dependencies:
+      - target: Hister iOS Extension
+    settings:
+      base:
+        CODE_SIGN_STYLE: Automatic
+        CURRENT_PROJECT_VERSION: 1
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Hister
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        MARKETING_VERSION: "0.1.0"
+        PRODUCT_BUNDLE_IDENTIFIER: "$(HISTER_IOS_BUNDLE_IDENTIFIER)"
+        SDKROOT: iphoneos
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        SUPPORTS_MACCATALYST: NO
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  Hister iOS Extension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: "Hister Extension/SafariWebExtensionHandler.swift"
+    configFiles:
+      Debug: iOS.xcconfig
+      Release: iOS.xcconfig
+    postCompileScripts:
+      - name: Copy web extension resources
+        basedOnDependencyAnalysis: false
+        shell: /bin/bash
+        script: |
+          set -euo pipefail
+          SRC="${SRCROOT}/Hister Extension/Resources"
+          DEST="${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
+          if [[ ! -f "$SRC/manifest.json" ]]; then
+            echo "error: extension resources missing; run scripts/build-ios.sh" >&2
+            exit 1
+          fi
+          mkdir -p "$DEST"
+          # iOS resources live at the appex root alongside its executable and
+          # Info.plist. Never use rsync --delete here: it deletes those files.
+          rsync -a "$SRC/" "$DEST/"
+    settings:
+      base:
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_STYLE: Automatic
+        CURRENT_PROJECT_VERSION: 1
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: "Hister Extension/Info.plist"
+        INFOPLIST_KEY_CFBundleDisplayName: Hister
+        MARKETING_VERSION: "0.1.0"
+        OTHER_LDFLAGS:
+          - "-framework"
+          - SafariServices
+        PRODUCT_BUNDLE_IDENTIFIER: "$(HISTER_IOS_BUNDLE_IDENTIFIER).Extension"
+        SDKROOT: iphoneos
+        SKIP_INSTALL: YES
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        SUPPORTS_MACCATALYST: NO
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+
   Hister Extension:
     type: app-extension
     platform: macOS
@@ -173,3 +248,13 @@ targets:
         SWIFT_EMIT_LOC_STRINGS: YES
         SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
         SWIFT_VERSION: "5.0"
+
+schemes:
+  Hister iOS:
+    build:
+      targets:
+        Hister iOS: all
+    run:
+      config: Debug
+    archive:
+      config: Release
