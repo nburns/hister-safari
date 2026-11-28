@@ -1,9 +1,9 @@
 // Safari compatibility shim, prepended to background.js at build time.
 //
 // 1. Toolbar icons. Upstream background.js uses OffscreenCanvas +
-//    createImageBitmap inside the service worker to derive greyscale toolbar
-//    icons at runtime. Safari's MV3 service worker does not reliably support
-//    OffscreenCanvas, so we intercept chrome.action.setIcon and swap
+//    createImageBitmap inside the background context to derive greyscale toolbar
+//    icons at runtime. Safari support varies by context/version, so we keep
+//    intercepting chrome.action.setIcon and swap
 //    runtime-generated ImageData for prebuilt grey/normal PNGs shipped in
 //    assets/icons/. The prebuilt icons are copied into the bundle by
 //    scripts/build.sh.

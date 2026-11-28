@@ -64,3 +64,18 @@ test('CLI writes the merged manifest', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('Safari uses a nonpersistent MV3 background page, not the upstream worker', () => {
+  const override = JSON.parse(readFileSync(new URL('../patches/manifest.safari.json', import.meta.url), 'utf8'));
+  const manifest = merge({
+    manifest_version: 3,
+    background: { service_worker: 'background.js' },
+    action: { default_popup: 'popup.html' },
+    content_scripts: [{ js: ['content.js'], matches: ['<all_urls>'] }],
+  }, override);
+  assert.equal(manifest.manifest_version, 3);
+  assert.ok(manifest.permissions.includes('nativeMessaging'));
+  assert.deepEqual(manifest.background, { scripts: ['background.js'], persistent: false });
+  assert.equal(manifest.action.default_popup, 'popup.html');
+  assert.deepEqual(manifest.content_scripts, [{ js: ['content.js'], matches: ['<all_urls>'] }]);
+});

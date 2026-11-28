@@ -89,14 +89,20 @@ json.dump(m, open(p, "w"), indent=2)
 open(p, "a").write("\n")
 ' "$RESOURCES/manifest.json" "$APP_VERSION"
 
-# Prepend the Safari shim so it runs before upstream background code. The
-# service_worker entry in the manifest still points at background.js.
+# Prepend Safari shims before upstream background code. Safari's nonpersistent
+# background page still loads background.js.
 {
     cat -- patches/safari-shims.js
+    printf '\n'
+    cat -- patches/safari-native-upload.js
+    printf '\n'
+    cat -- patches/safari-diagnostics.js
     printf '\n'
     cat -- "$UPSTREAM_EXT/dist/background.js"
 } > "$RESOURCES/background.js.tmp"
 mv -- "$RESOURCES/background.js.tmp" "$RESOURCES/background.js"
+
+node scripts/stage-safari-diagnostics.mjs "$RESOURCES"
 
 # Prebuilt icons replace the runtime OffscreenCanvas path (see safari-shims.js).
 for name in icon-16.png icon-32.png icon-grey-16.png icon-grey-32.png; do
@@ -124,6 +130,10 @@ python3 -c '
 import json, os, sys
 root = sys.argv[1]
 manifest = json.load(open(os.path.join(root, "manifest.json")))
+background = manifest.get("background", {})
+if (background.get("scripts") != ["background.js"] or
+        background.get("persistent") is not False or "service_worker" in background):
+    sys.exit("Safari bundle must use a nonpersistent background page")
 required = []
 for collection in (manifest.get("icons") or {}, (manifest.get("action") or {}).get("default_icon") or {}):
     required.extend(collection.values())
@@ -133,7 +143,17 @@ if missing:
 bg = open(os.path.join(root, "background.js"), encoding="utf-8").read()
 if "installIconShim" not in bg:
     sys.exit("background.js is missing the Safari icon shim")
-print("bundle ok: icons + safari shim present")
+if "installSafariDiagnostics" not in bg:
+    sys.exit("background.js is missing Safari diagnostics")
+if "installSafariNativeUpload" not in bg or "nativeMessaging" not in manifest.get("permissions", []):
+    sys.exit("extension bundle is missing the native upload fallback or permission")
+for name in ("safari-diagnostics.js", "safari-diagnostics.css"):
+    if not os.path.isfile(os.path.join(root, name)):
+        sys.exit("extension bundle is missing " + name)
+popup = open(os.path.join(root, manifest["action"]["default_popup"]), encoding="utf-8").read()
+if "src=\"safari-diagnostics.js\"" not in popup:
+    sys.exit("popup is missing Safari diagnostics")
+print("bundle ok: icons + safari shim + diagnostics present")
 ' "$RESOURCES"
 
 if [[ "${SKIP_XCODE:-0}" == "1" ]]; then
